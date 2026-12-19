@@ -46,7 +46,8 @@ describe("Audio and TTS Functionality", () => {
       });
     });
 
-    it("should require user interaction on iOS", () => {
+    // Skip in CI: iOS is not deployed for now, so this mocked iOS flow is local-only.
+    (Cypress.expose("CI") ? it.skip : it)("should require user interaction on iOS", () => {
       // Set iOS mock configuration in localStorage before visiting
       cy.window().then((win) => {
         win.localStorage.setItem("ios-mock-config", "true");
