@@ -3599,6 +3599,8 @@ async function bootstrapFretApp(): Promise<void> {
       void (async () => {
         // Initialize audio if not already enabled
         if (!audioEnabled) {
+          audioEnabled = true; // The click is the user interaction iOS needs to unlock audio
+          updateTestState();
           initAudioContext();
         }
 
