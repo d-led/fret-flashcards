@@ -52,7 +52,7 @@ export default defineConfig({
   },
   video: true,
   videoCompression: true,
-  env: {
+  expose: {
     // Detect CI environment - only check CYPRESS_CI
     CI: `${process.env.CYPRESS_CI}` === "true",
   },
@@ -77,7 +77,7 @@ export default defineConfig({
 
       // If a baseUrl is provided, skip starting the embedded server.
       // This allows running `npm run e2e -- --config baseUrl=https://...` without spawning a local server.
-      const providedBase = config.baseUrl ?? config.env?.baseUrl;
+      const providedBase = config.baseUrl ?? config.expose?.baseUrl;
       if (providedBase) {
         console.log(`baseUrl provided (${providedBase}) — skipping embedded test server.`);
         return config;
@@ -124,7 +124,7 @@ export default defineConfig({
       });
 
       // Set the actual port in Cypress environment so tests can reference it
-      config.env = { ...config.env, port: actualPort };
+      config.expose = { ...config.expose, port: actualPort };
 
       return config;
     },

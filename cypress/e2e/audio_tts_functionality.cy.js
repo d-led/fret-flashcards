@@ -141,7 +141,7 @@ describe("Audio and TTS Functionality", () => {
     });
 
     // Skip in CI due to TTS queue timing issues in headless environment
-    (Cypress.env("CI") ? it.skip : it)("should queue utterances when TTS is enabled", () => {
+    (Cypress.expose("CI") ? it.skip : it)("should queue utterances when TTS is enabled", () => {
       // Trigger a quiz note announcement
       cy.clickQuizButton();
 
@@ -161,7 +161,7 @@ describe("Audio and TTS Functionality", () => {
       });
     });
 
-    (Cypress.env("CI") ? it.skip : it)("should clear queue when TTS is disabled", () => {
+    (Cypress.expose("CI") ? it.skip : it)("should clear queue when TTS is disabled", () => {
       // First queue some utterances
       cy.clickQuizButton();
       cy.getTestState().then((state) => {
@@ -324,7 +324,7 @@ describe("Audio and TTS Functionality", () => {
       cy.selectFirstVoiceOptionAndAssertTestState();
     });
 
-    (Cypress.env("CI") ? it.skip : it)("should handle page reload with active TTS queue", () => {
+    (Cypress.expose("CI") ? it.skip : it)("should handle page reload with active TTS queue", () => {
       cy.enableTTS();
       cy.clickQuizButton();
 

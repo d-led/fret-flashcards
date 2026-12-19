@@ -219,6 +219,17 @@ async function bootstrapFretApp(): Promise<void> {
     });
   }
 
+  function normalizeKeysForScore(noteObj: { keys: string[] }): string[] {
+    return noteObj.keys
+      .map((k) => k.replace(/♯/g, "#").replace(/♭/g, "b"))
+      .map((k) => {
+        const [notePart, octavePart] = k.split("/");
+        const normalizedNote =
+          notePart.charAt(0).toLowerCase() + (notePart.length > 1 ? notePart.slice(1) : "");
+        return `${normalizedNote}/${octavePart}`;
+      });
+  }
+
   // Helper function to apply cropping to SVG element
   function applySvgCropping(
     svgEl: SVGSVGElement,
@@ -415,18 +426,7 @@ async function bootstrapFretApp(): Promise<void> {
           console.warn("Skipping treble render: no notes");
         } else {
           // Normalize keys to ASCII accidentals (VexFlow expects '#' and 'b')
-          trebleNoteObj.keys = trebleNoteObj.keys.map((k) =>
-            k.replace(/♯/g, "#").replace(/♭/g, "b"),
-          );
-          // Ensure keys are in the form 'c#' or 'cb' (lowercase note letter, accidental ASCII preserved)
-          trebleNoteObj.keys = trebleNoteObj.keys.map((k) => {
-            const parts = k.split("/");
-            const notePart = parts[0];
-            const octavePart = parts[1];
-            const normalizedNote =
-              notePart.charAt(0).toLowerCase() + (notePart.length > 1 ? notePart.slice(1) : "");
-            return `${normalizedNote}/${octavePart}`;
-          });
+          trebleNoteObj.keys = normalizeKeysForScore(trebleNoteObj);
 
           const trebleStaveNote = factoryTreble.StaveNote(trebleNoteObj);
 
@@ -515,15 +515,7 @@ async function bootstrapFretApp(): Promise<void> {
           console.warn("Skipping bass render: no notes");
         } else {
           // Normalize keys to ASCII accidentals for VexFlow
-          bassNoteObj.keys = bassNoteObj.keys.map((k) => k.replace(/♯/g, "#").replace(/♭/g, "b"));
-          bassNoteObj.keys = bassNoteObj.keys.map((k) => {
-            const parts = k.split("/");
-            const notePart = parts[0];
-            const octavePart = parts[1];
-            const normalizedNote =
-              notePart.charAt(0).toLowerCase() + (notePart.length > 1 ? notePart.slice(1) : "");
-            return `${normalizedNote}/${octavePart}`;
-          });
+          bassNoteObj.keys = normalizeKeysForScore(bassNoteObj);
 
           const bassStaveNote = factoryBass.StaveNote(bassNoteObj);
 
@@ -617,6 +609,27 @@ async function bootstrapFretApp(): Promise<void> {
   // Add new variables for configurable strings and tuning
   let numStrings = 6;
 
+  const standardTuningBase = [
+    { note: "E", octave: 4 },
+    { note: "B", octave: 3 },
+    { note: "G", octave: 3 },
+    { note: "D", octave: 3 },
+    { note: "A", octave: 2 },
+    { note: "E", octave: 2 },
+  ];
+  const extendedStandardTuning = [
+    { note: "B", octave: 2 },
+    { note: "F#", octave: 2 },
+    { note: "C#", octave: 1 },
+    { note: "G#", octave: 1 },
+    { note: "D#", octave: 1 },
+    { note: "A#", octave: 1 },
+  ];
+
+  function standardTuningStrings(count: number) {
+    return [...standardTuningBase, ...extendedStandardTuning.slice(0, count - 6)];
+  }
+
   // Default tunings for different string counts (expanded to 3-12)
   const defaultTunings = {
     3: {
@@ -648,101 +661,31 @@ async function bootstrapFretApp(): Promise<void> {
     },
     6: {
       name: "Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-      ],
+      strings: standardTuningStrings(6),
     },
     7: {
       name: "7-String Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-        { note: "B", octave: 2 },
-      ],
+      strings: standardTuningStrings(7),
     },
     8: {
       name: "8-String Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-        { note: "B", octave: 2 },
-        { note: "F#", octave: 2 },
-      ],
+      strings: standardTuningStrings(8),
     },
     9: {
       name: "9-String Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-        { note: "B", octave: 2 },
-        { note: "F#", octave: 2 },
-        { note: "C#", octave: 1 },
-      ],
+      strings: standardTuningStrings(9),
     },
     10: {
       name: "10-String Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-        { note: "B", octave: 2 },
-        { note: "F#", octave: 2 },
-        { note: "C#", octave: 1 },
-        { note: "G#", octave: 1 },
-      ],
+      strings: standardTuningStrings(10),
     },
     11: {
       name: "11-String Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-        { note: "B", octave: 2 },
-        { note: "F#", octave: 2 },
-        { note: "C#", octave: 1 },
-        { note: "G#", octave: 1 },
-        { note: "D#", octave: 1 },
-      ],
+      strings: standardTuningStrings(11),
     },
     12: {
       name: "12-String Standard",
-      strings: [
-        { note: "E", octave: 4 },
-        { note: "B", octave: 3 },
-        { note: "G", octave: 3 },
-        { note: "D", octave: 3 },
-        { note: "A", octave: 2 },
-        { note: "E", octave: 2 },
-        { note: "B", octave: 2 },
-        { note: "F#", octave: 2 },
-        { note: "C#", octave: 1 },
-        { note: "G#", octave: 1 },
-        { note: "D#", octave: 1 },
-        { note: "A#", octave: 1 },
-      ],
+      strings: standardTuningStrings(12),
     },
   };
 
@@ -1814,6 +1757,12 @@ async function bootstrapFretApp(): Promise<void> {
     }
   }
 
+  function spellOutAccidentals(note: string): string {
+    if (note.includes("#")) return note.replace("#", " sharp");
+    if (note.includes("b") || note.includes("♭")) return note.replace(/[b♭]/, " flat");
+    return note;
+  }
+
   // Queue TTS for quiz note repeat (separated from error handling)
   function queueQuizNoteRepeat() {
     if (!enableTTS || !currentCard) return;
@@ -1826,14 +1775,7 @@ async function bootstrapFretApp(): Promise<void> {
     }
 
     const ordinalString = getOrdinal(currentCard.string + 1);
-    let spokenNote = currentCard.note;
-
-    // Spell out accidentals for clarity
-    if (spokenNote.includes("#")) {
-      spokenNote = spokenNote.replace("#", " sharp");
-    } else if (spokenNote.includes("b") || spokenNote.includes("♭")) {
-      spokenNote = spokenNote.replace(/[b♭]/, " flat");
-    }
+    const spokenNote = spellOutAccidentals(currentCard.note);
 
     const text = `Note ${spokenNote}, ${ordinalString} string`;
 
@@ -1848,14 +1790,7 @@ async function bootstrapFretApp(): Promise<void> {
     if (!enableTTS || !currentCard) return;
 
     const ordinalString = getOrdinal(currentCard.string + 1);
-    let spokenNote = currentCard.note;
-
-    // Spell out accidentals for clarity
-    if (spokenNote.includes("#")) {
-      spokenNote = spokenNote.replace("#", " sharp");
-    } else if (spokenNote.includes("b") || spokenNote.includes("♭")) {
-      spokenNote = spokenNote.replace(/[b♭]/, " flat");
-    }
+    const spokenNote = spellOutAccidentals(currentCard.note);
 
     const text = `Note ${spokenNote}, ${ordinalString} string`;
 
@@ -2155,13 +2090,10 @@ async function bootstrapFretApp(): Promise<void> {
     }
   }
 
-  // Generate a brief "clack" sound
-  function generateClickDataURL(duration = 0.05, sampleRate = 44100) {
-    const length = Math.floor(sampleRate * duration);
+  function createWavAudioBuffer(length: number, sampleRate: number) {
     const buffer = new ArrayBuffer(44 + length * 2);
     const view = new DataView(buffer);
 
-    // WAV header
     const writeString = (offset: number, string: string) => {
       for (let i = 0; i < string.length; i++) {
         view.setUint8(offset + i, string.charCodeAt(i));
@@ -2181,6 +2113,14 @@ async function bootstrapFretApp(): Promise<void> {
     view.setUint16(34, 16, true);
     writeString(36, "data");
     view.setUint32(40, length * 2, true);
+
+    return { buffer, view };
+  }
+
+  // Generate a brief "clack" sound
+  function generateClickDataURL(duration = 0.05, sampleRate = 44100) {
+    const length = Math.floor(sampleRate * duration);
+    const { buffer, view } = createWavAudioBuffer(length, sampleRate);
 
     // Generate "clack" sound: sharp attack with mixed frequencies for woody/clicky sound
     for (let i = 0; i < length; i++) {
@@ -2349,137 +2289,112 @@ async function bootstrapFretApp(): Promise<void> {
     return (4 * Math.abs((((i * freq) / sampleRate) % 1) - 0.5) - 1) * amp * 32767;
   }
 
-  function synthesizePiano(
-    i: number,
-    length: number,
-    freq: number,
-    sampleRate: number,
-    amp: number,
-  ): number {
-    // Piano: sharp attack with harmonics that decay quickly
-    const t = i / sampleRate;
-    const fundamental = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const harmonic2 = Math.sin((2 * Math.PI * freq * 2 * i) / sampleRate) * 0.3;
-    const harmonic3 = Math.sin((2 * Math.PI * freq * 3 * i) / sampleRate) * 0.1;
-    const combined = fundamental + harmonic2 + harmonic3;
-    // Exponential decay for piano decay envelope
-    const decay = Math.exp((-t * 2) / 2);
-    const attack = i < sampleRate * 0.01 ? i / (sampleRate * 0.01) : 1;
-    return combined * decay * attack * amp * 32767;
-  }
+  type SynthProfile = {
+    harmonics: Array<{ multiple: number; level: number }>;
+    decayRate: number;
+    decayNormalizer: number;
+    attackSeconds: number;
+  };
 
-  function synthesizeGuitar(
-    i: number,
-    length: number,
-    freq: number,
-    sampleRate: number,
-    amp: number,
-  ): number {
-    // Acoustic guitar: pluck simulation with harmonics
-    const t = i / sampleRate;
-    const fundamental = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const harmonic2 = Math.sin((2 * Math.PI * freq * 2 * i) / sampleRate) * 0.2;
-    const harmonic3 = Math.sin((2 * Math.PI * freq * 3 * i) / sampleRate) * 0.15;
-    const combined = fundamental + harmonic2 + harmonic3;
-    // More gradual decay than piano
-    const decay = Math.exp((-t * 1.5) / 2);
-    const attack = i < sampleRate * 0.02 ? i / (sampleRate * 0.02) : 1;
-    return combined * decay * attack * amp * 32767;
-  }
+  const synthProfiles: Record<string, SynthProfile> = {
+    guitar: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.2 },
+        { multiple: 3, level: 0.15 },
+      ],
+      decayRate: 1.5,
+      decayNormalizer: 2,
+      attackSeconds: 0.02,
+    },
+    "electric-guitar": {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.15 },
+      ],
+      decayRate: 1.8,
+      decayNormalizer: 2,
+      attackSeconds: 0.01,
+    },
+    // Bass: similar to electric guitar but lower fundamental focus
+    bass: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.15 },
+      ],
+      decayRate: 1.8,
+      decayNormalizer: 2,
+      attackSeconds: 0.01,
+    },
+    piano: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.3 },
+        { multiple: 3, level: 0.1 },
+      ],
+      decayRate: 2,
+      decayNormalizer: 2,
+      attackSeconds: 0.01,
+    },
+    bell: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 1.5, level: 0.4 },
+        { multiple: 2.1, level: 0.3 },
+      ],
+      decayRate: 0.5,
+      decayNormalizer: 3,
+      attackSeconds: 0.05,
+    },
+    flute: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.1 },
+      ],
+      decayRate: 0.8,
+      decayNormalizer: 2.5,
+      attackSeconds: 0.05,
+    },
+    strings: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.35 },
+        { multiple: 3, level: 0.2 },
+        { multiple: 4, level: 0.1 },
+      ],
+      decayRate: 1.2,
+      decayNormalizer: 2.2,
+      attackSeconds: 0.03,
+    },
+    harpsichord: {
+      harmonics: [
+        { multiple: 1, level: 1 },
+        { multiple: 2, level: 0.4 },
+        { multiple: 3, level: 0.25 },
+        { multiple: 4, level: 0.15 },
+      ],
+      decayRate: 2,
+      decayNormalizer: 1.5,
+      attackSeconds: 0.015,
+    },
+  };
 
-  function synthesizeElectricGuitar(
+  function synthesizeProfile(
     i: number,
-    length: number,
     freq: number,
     sampleRate: number,
     amp: number,
+    profile: SynthProfile,
   ): number {
-    // Electric guitar: sharper attack, fewer harmonics, brighter tone
     const t = i / sampleRate;
-    const fundamental = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const harmonic2 = Math.sin((2 * Math.PI * freq * 2 * i) / sampleRate) * 0.15;
-    const combined = fundamental + harmonic2;
-    // Medium decay
-    const decay = Math.exp((-t * 1.8) / 2);
-    const attack = i < sampleRate * 0.01 ? i / (sampleRate * 0.01) : 1;
-    return combined * decay * attack * amp * 32767;
-  }
-
-  function synthesizeBell(
-    i: number,
-    length: number,
-    freq: number,
-    sampleRate: number,
-    amp: number,
-  ): number {
-    // Bell: inharmonic partials and slow decay
-    const t = i / sampleRate;
-    // Bell uses complex partials rather than simple harmonics
-    const partial1 = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const partial2 = Math.sin((2 * Math.PI * freq * 1.5 * i) / sampleRate) * 0.4;
-    const partial3 = Math.sin((2 * Math.PI * freq * 2.1 * i) / sampleRate) * 0.3;
-    const combined = partial1 + partial2 + partial3;
-    // Very slow decay for bell
-    const decay = Math.exp((-t * 0.5) / 3);
-    const attack = i < sampleRate * 0.05 ? i / (sampleRate * 0.05) : 1;
-    return combined * decay * attack * amp * 32767;
-  }
-
-  function synthesizeFlute(
-    i: number,
-    length: number,
-    freq: number,
-    sampleRate: number,
-    amp: number,
-  ): number {
-    // Flute: warm, pure tone with slower attack and decay
-    const t = i / sampleRate;
-    const fundamental = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const harmonic2 = Math.sin((2 * Math.PI * freq * 2 * i) / sampleRate) * 0.1;
-    const combined = fundamental + harmonic2;
-    // Slower attack and decay than piano
-    const decay = Math.exp((-t * 0.8) / 2.5);
-    const attack = i < sampleRate * 0.05 ? i / (sampleRate * 0.05) : 1;
-    return combined * decay * attack * amp * 32767;
-  }
-
-  function synthesizeStrings(
-    i: number,
-    length: number,
-    freq: number,
-    sampleRate: number,
-    amp: number,
-  ): number {
-    // Strings: rich harmonics with warm tone
-    const t = i / sampleRate;
-    const fundamental = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const harmonic2 = Math.sin((2 * Math.PI * freq * 2 * i) / sampleRate) * 0.35;
-    const harmonic3 = Math.sin((2 * Math.PI * freq * 3 * i) / sampleRate) * 0.2;
-    const harmonic4 = Math.sin((2 * Math.PI * freq * 4 * i) / sampleRate) * 0.1;
-    const combined = fundamental + harmonic2 + harmonic3 + harmonic4;
-    // Medium decay
-    const decay = Math.exp((-t * 1.2) / 2.2);
-    const attack = i < sampleRate * 0.03 ? i / (sampleRate * 0.03) : 1;
-    return combined * decay * attack * amp * 32767;
-  }
-
-  function synthesizeHarpsichord(
-    i: number,
-    length: number,
-    freq: number,
-    sampleRate: number,
-    amp: number,
-  ): number {
-    // Harpsichord: bright, percussive with sharp attack and medium decay
-    const t = i / sampleRate;
-    const fundamental = Math.sin((2 * Math.PI * freq * i) / sampleRate);
-    const harmonic2 = Math.sin((2 * Math.PI * freq * 2 * i) / sampleRate) * 0.4;
-    const harmonic3 = Math.sin((2 * Math.PI * freq * 3 * i) / sampleRate) * 0.25;
-    const harmonic4 = Math.sin((2 * Math.PI * freq * 4 * i) / sampleRate) * 0.15;
-    const combined = fundamental + harmonic2 + harmonic3 + harmonic4;
-    // Sharp attack, medium decay
-    const decay = Math.exp((-t * 2) / 1.5);
-    const attack = i < sampleRate * 0.015 ? i / (sampleRate * 0.015) : 1;
+    const combined = profile.harmonics.reduce(
+      (sum, { multiple, level }) =>
+        sum + Math.sin((2 * Math.PI * freq * multiple * i) / sampleRate) * level,
+      0,
+    );
+    const decay = Math.exp((-t * profile.decayRate) / profile.decayNormalizer);
+    const attack =
+      i < sampleRate * profile.attackSeconds ? i / (sampleRate * profile.attackSeconds) : 1;
     return combined * decay * attack * amp * 32767;
   }
 
@@ -2491,29 +2406,7 @@ async function bootstrapFretApp(): Promise<void> {
     instrument = "voice",
   ) {
     const length = Math.floor(sampleRate * duration);
-    const buffer = new ArrayBuffer(44 + length * 2);
-    const view = new DataView(buffer);
-
-    // WAV header
-    const writeString = (offset: number, string: string) => {
-      for (let i = 0; i < string.length; i++) {
-        view.setUint8(offset + i, string.charCodeAt(i));
-      }
-    };
-
-    writeString(0, "RIFF");
-    view.setUint32(4, 36 + length * 2, true);
-    writeString(8, "WAVE");
-    writeString(12, "fmt ");
-    view.setUint32(16, 16, true);
-    view.setUint16(20, 1, true);
-    view.setUint16(22, 1, true);
-    view.setUint32(24, sampleRate, true);
-    view.setUint32(28, sampleRate * 2, true);
-    view.setUint16(32, 2, true);
-    view.setUint16(34, 16, true);
-    writeString(36, "data");
-    view.setUint32(40, length * 2, true);
+    const { buffer, view } = createWavAudioBuffer(length, sampleRate);
 
     // Compute MIDI and octave from frequency
     const midi = 69 + 12 * Math.log2(freq / 440);
@@ -2522,48 +2415,21 @@ async function bootstrapFretApp(): Promise<void> {
     // Boost amplitude on iOS where overall output is quieter
     const amp = isIOS ? 0.75 : 0.25;
 
+    const profile = synthProfiles[instrument];
+
     // Generate wave data based on instrument
     for (let i = 0; i < length; i++) {
       let sample: number;
 
-      switch (instrument) {
-        case "sine":
-          sample = synthesizeSineWave(i, length, freq, sampleRate, amp);
-          break;
-        case "guitar":
-          sample = synthesizeGuitar(i, length, freq, sampleRate, amp);
-          break;
-        case "electric-guitar":
-          sample = synthesizeElectricGuitar(i, length, freq, sampleRate, amp);
-          break;
-        case "bass":
-          // Bass: similar to electric guitar but lower fundamental focus
-          sample = synthesizeElectricGuitar(i, length, freq, sampleRate, amp);
-          break;
-        case "piano":
-          sample = synthesizePiano(i, length, freq, sampleRate, amp);
-          break;
-        case "bell":
-          sample = synthesizeBell(i, length, freq, sampleRate, amp);
-          break;
-        case "flute":
-          sample = synthesizeFlute(i, length, freq, sampleRate, amp);
-          break;
-        case "strings":
-          sample = synthesizeStrings(i, length, freq, sampleRate, amp);
-          break;
-        case "harpsichord":
-          sample = synthesizeHarpsichord(i, length, freq, sampleRate, amp);
-          break;
-        case "voice":
-        default:
-          // Original behavior: triangle for octaves 1-2, sine otherwise
-          if (octave === 1 || octave === 2) {
-            sample = synthesizeTriangleWave(i, length, freq, sampleRate, amp);
-          } else {
-            sample = synthesizeSineWave(i, length, freq, sampleRate, amp);
-          }
-          break;
+      if (instrument === "sine") {
+        sample = synthesizeSineWave(i, length, freq, sampleRate, amp);
+      } else if (profile) {
+        sample = synthesizeProfile(i, freq, sampleRate, amp, profile);
+      } else if (octave === 1 || octave === 2) {
+        // Original voice behavior: triangle for octaves 1-2, sine otherwise
+        sample = synthesizeTriangleWave(i, length, freq, sampleRate, amp);
+      } else {
+        sample = synthesizeSineWave(i, length, freq, sampleRate, amp);
       }
 
       const offset = 44 + i * 2;
@@ -3797,14 +3663,7 @@ async function bootstrapFretApp(): Promise<void> {
             // If there's a current quiz card and TTS is enabled, also speak the quiz hint immediately
             if (currentCard && enableTTS) {
               const ordinalString = getOrdinal(currentCard.string + 1);
-              let spokenNote = currentCard.note;
-
-              // Spell out accidentals for clarity
-              if (spokenNote.includes("#")) {
-                spokenNote = spokenNote.replace("#", " sharp");
-              } else if (spokenNote.includes("b") || spokenNote.includes("♭")) {
-                spokenNote = spokenNote.replace(/[b♭]/, " flat");
-              }
+              const spokenNote = spellOutAccidentals(currentCard.note);
 
               const quizText = `Note ${spokenNote}, ${ordinalString} string`;
               // Sanitize text to prevent iOS SSML parsing errors

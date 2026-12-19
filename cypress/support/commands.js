@@ -14,14 +14,14 @@
 
 // Check if running in CI environment using Cypress env
 Cypress.Commands.add("isRunningInCI", () => {
-  const ciValue = Cypress.env("CI");
+  const ciValue = Cypress.expose("CI");
   const isCI = ciValue === true || ciValue === "true";
   return cy.wrap(isCI);
 });
 
 // Helper function to conditionally skip tests in CI
 Cypress.Commands.add("skipInCI", (testName, testFn) => {
-  const shouldSkipInCI = Cypress.env("CI") === true || Cypress.env("CI") === "true";
+  const shouldSkipInCI = Cypress.expose("CI") === true || Cypress.expose("CI") === "true";
   return (shouldSkipInCI ? it.skip : it)(testName, testFn);
 });
 
@@ -122,7 +122,7 @@ function clickWrongFret(clickFn) {
 }
 
 Cypress.Commands.add("visitApp", () => {
-  const base = Cypress.config("baseUrl") || Cypress.env("baseUrl");
+  const base = Cypress.config("baseUrl") || Cypress.expose("baseUrl");
   if (base) {
     const baseStr = String(base);
     // If it's an absolute URL, visit it directly to avoid runner URL-resolution issues.
@@ -136,7 +136,7 @@ Cypress.Commands.add("visitApp", () => {
     return;
   }
 
-  const port = Cypress.env("port");
+  const port = Cypress.expose("port");
   if (port) {
     cy.visit(`http://localhost:${port}/`);
     return;
@@ -144,7 +144,7 @@ Cypress.Commands.add("visitApp", () => {
 
   // If we don't have a baseUrl or a port, fail fast with a helpful message
   throw new Error(
-    "visitApp: no baseUrl provided and Cypress.env('port') is not set — start the dev server or provide baseUrl",
+    "visitApp: no baseUrl provided and Cypress.expose('port') is not set — start the dev server or provide baseUrl",
   );
 });
 

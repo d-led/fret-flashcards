@@ -25,11 +25,11 @@ jobs:
       image: cypress/included:latest
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Configure git safe directory
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Cache npm (node_modules + npm cache)
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: |
             ~/.npm
@@ -53,29 +53,29 @@ jobs:
           CYPRESS_CI: true
       - name: Upload Pages artifact (dist)
         if: success()
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         with:
           path: dist
       - name: Upload Cypress screenshots
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cypress-screenshots
           path: cypress/screenshots
       - name: Upload Cypress videos
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cypress-videos
           path: cypress/videos
       - name: Upload test results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results
           path: test-results
       - name: Publish JUnit to GitHub Checks
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: ${{ !cancelled() }} # run this step even if previous step failed
         with:
           name: Test reports
@@ -88,7 +88,7 @@ jobs:
     if: needs.e2e.result == 'success' && (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_pages == 'true')
     steps:
       - name: Deploy to GitHub Pages
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
   post-publish-e2e:
     needs: publish
@@ -98,7 +98,7 @@ jobs:
     if: needs.publish.result == 'success' && (github.event_name == 'workflow_dispatch' && github.event.inputs.deploy_pages == 'true')
     steps:
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Configure git safe directory
         run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Install dependencies
@@ -111,24 +111,24 @@ jobs:
           CYPRESS_CI: true
       - name: Upload Cypress screenshots (post-publish)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cypress-screenshots-pages
           path: cypress/screenshots
       - name: Upload Cypress videos (post-publish)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: cypress-videos-pages
           path: cypress/videos
       - name: Upload test results (post-publish)
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: test-results-pages
           path: test-results
       - name: Publish JUnit to GitHub Checks (post-publish)
-        uses: dorny/test-reporter@v2
+        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
         if: ${{ !cancelled() }}
         with:
           name: Pages deploy E2E reports
