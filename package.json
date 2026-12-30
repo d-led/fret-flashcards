@@ -128,5 +128,13 @@
     "esbuild": true,
     "cypress": true,
     "fsevents": true
+  },
+  "overrides": {
+    "diff": "^9.0.0",
+    "glob": "^15.0.20",
+    "minimatch": "^11.0.31",
+    "mocha": "^11.8.2",
+    "node-html-parser": "^9.1.0",
+    "serialize-javascript": "^7.1.7"
   }
 }
