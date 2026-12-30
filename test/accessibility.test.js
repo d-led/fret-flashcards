@@ -26,7 +26,7 @@ describe("HTML Structure", () => {
 
   test("should have proper title and meta description", () => {
     expect(htmlContent).toMatch(/<title>.*Guitar Fretboard Flashcard Game.*<\/title>/);
-    expect(htmlContent).toMatch(/<meta name="description"/);
+    expect(htmlContent).toMatch(/<meta\s+name="description"/);
   });
 
   test("should have skip link for keyboard users", () => {
