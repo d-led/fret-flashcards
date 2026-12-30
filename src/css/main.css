@@ -2,18 +2,18 @@
 :root {
   color-scheme: dark;
 
-  /* Fixed game palette: the fretboard, the note hint and the fret keys keep
-     their proven look in both color schemes. */
-  --bg: #222;
-  --text: #f2f2f2;
-  --accent: #3498db;
+  /* Game palette: fretboard, note hint and fret keys keep their layout but
+     follow the Material color scheme. */
+  --bg: var(--md-field);
+  --text: var(--md-on-surface);
+  --accent: var(--md-primary);
   --success: #2ecc40;
   --error: #e74c3c;
   --warning: #f7ca18;
-  --secondary-bg: #333;
-  --tertiary-bg: #444;
-  --inactive: #bbb;
-  --border: #666;
+  --secondary-bg: var(--playfield-bg);
+  --tertiary-bg: var(--md-field);
+  --inactive: var(--md-on-surface-variant);
+  --border: var(--md-outline);
   --border-radius: 8px;
   --btn-radius: 12px;
   --small-radius: 5px;
@@ -24,7 +24,7 @@
   --padding: 0.5em;
   --margin: 1em;
   --transition: 0.3s;
-  --box-shadow: 0 0 0 5px #2264a7;
+  --box-shadow: 0 0 0 5px var(--md-primary-container);
 
   /* Material chrome tokens (dark) */
   --md-bg: #0e1116;
@@ -43,7 +43,11 @@
   --md-elevation: 0 10px 28px rgb(0 0 0 / 35%);
   --md-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a2acba' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
   --md-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2l-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='%230b2540'/%3E%3C/svg%3E");
+  --md-hover-strong: rgb(255 255 255 / 14%);
+  --playfield-bg: #161a20;
   --playfield-pad: 10px;
+  --fret-dot: #a2acba;
+  --fret-open-text: #1b1f24;
 }
 
 @media (prefers-color-scheme: light) {
@@ -66,6 +70,10 @@
     --md-elevation: 0 6px 20px rgb(15 30 60 / 12%);
     --md-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6676' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --md-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2l-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='%23fff'/%3E%3C/svg%3E");
+    --md-hover-strong: rgb(0 0 0 / 10%);
+    --playfield-bg: #f7f9fc;
+    --fret-dot: #6b7686;
+    --tertiary-bg: #e8edf5;
   }
 }
 
@@ -103,18 +111,18 @@
 select {
   appearance: none;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   line-height: 1.2;
   color: var(--md-on-surface);
   background-color: var(--md-field);
   background-image: var(--md-select-chevron);
   background-repeat: no-repeat;
-  background-position: right 10px center;
-  background-size: 10px 6px;
+  background-position: right 12px center;
+  background-size: 12px 7px;
   border: 1px solid var(--md-outline);
   border-radius: 8px;
-  min-height: 34px;
-  padding: 5px 28px 5px 10px;
+  min-height: 44px;
+  padding: 8px 34px 8px 12px;
   cursor: pointer;
   transition:
     border-color var(--transition),
@@ -141,10 +149,10 @@ input:focus,
 
 /* Form group styling */
 .form-group {
-  margin-bottom: 6px;
+  margin-bottom: 8px;
   display: flex;
   align-items: center;
-  gap: 4px 10px;
+  gap: 6px 10px;
   flex-wrap: wrap;
 }
 
@@ -154,7 +162,7 @@ input:focus,
 
 .form-group label {
   margin-bottom: 0;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   color: var(--md-on-surface);
   min-width: fit-content;
   flex-shrink: 0;
@@ -162,7 +170,7 @@ input:focus,
 
 .form-group select {
   margin-left: auto;
-  flex: 1 1 140px;
+  flex: 1 1 220px;
   min-width: 0;
   max-width: 320px;
 }
@@ -177,10 +185,10 @@ input:focus,
   display: flex;
   align-items: center;
   gap: 10px;
-  min-height: 32px;
-  padding: 4px 6px;
+  min-height: 44px;
+  padding: 6px;
   border-radius: 8px;
-  font-size: 0.95rem;
+  font-size: 1.05rem;
   line-height: 1.25;
   color: var(--md-on-surface);
   cursor: pointer;
@@ -193,8 +201,8 @@ input:focus,
 
 input[type="checkbox"] {
   appearance: none;
-  width: 18px;
-  height: 18px;
+  width: 20px;
+  height: 20px;
   margin: 0;
   flex: 0 0 auto;
   border: 2px solid var(--md-outline);
@@ -212,7 +220,7 @@ input[type="checkbox"]:hover {
 
 input[type="checkbox"]:checked {
   border-color: var(--md-primary);
-  background: var(--md-primary) var(--md-check) center / 14px no-repeat;
+  background: var(--md-primary) var(--md-check) center / 15px no-repeat;
 }
 
 input[type="range"] {
@@ -236,11 +244,9 @@ fieldset {
 }
 
 legend {
-  padding: 0 6px;
-  font-size: 0.78rem;
+  padding: 0 8px;
+  font-size: 1rem;
   font-weight: 600;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
   color: var(--md-primary);
 }
 
@@ -307,7 +313,7 @@ a {
 
 .quiz-note-btn {
   background: var(--accent);
-  color: var(--text);
+  color: var(--md-on-primary);
   border: none;
   border-radius: var(--btn-radius);
   padding: var(--padding) 1em;
@@ -418,11 +424,11 @@ a {
 }
 
 .fretboard-table .open-note:hover {
-  background: #2980b9;
+  background: var(--md-hover-strong);
 }
 
 .fretboard-table .open-note:active {
-  background: #1f5582;
+  background: var(--md-hover-strong);
 }
 
 .fretboard-table .fret-label {
@@ -464,8 +470,8 @@ a {
 }
 
 .fretboard-table .fret-cell.active-string {
-  background: #888;
-  color: var(--bg);
+  background: var(--md-primary-container);
+  color: var(--md-on-primary-container);
 }
 
 .fretboard-table .fret-cell.fret-found {
@@ -479,7 +485,7 @@ a {
 
 .fretboard-table .fret-cell.open-fret {
   background: var(--warning);
-  color: var(--bg);
+  color: var(--fret-open-text);
   font-weight: bold;
 }
 
@@ -487,7 +493,7 @@ a {
   display: inline-block;
   width: 14px;
   height: 14px;
-  background: #e2e2e2;
+  background: var(--fret-dot);
   border-radius: 50%;
   margin: 7px auto 0;
 }
@@ -503,7 +509,7 @@ a {
 .fretboard-table .fret-dot.double .dot {
   width: 12px;
   height: 12px;
-  background: #e2e2e2;
+  background: var(--fret-dot);
   border-radius: 50%;
   position: absolute;
   left: 4px;
@@ -570,7 +576,7 @@ a {
 
 .fret-btn.open-fret {
   background: var(--warning);
-  color: var(--bg);
+  color: var(--fret-open-text);
   font-weight: bold;
 }
 
@@ -583,7 +589,7 @@ a {
 
 #options-heading {
   margin: 2px 0 0;
-  font-size: 0.95rem;
+  font-size: 1.25rem;
   font-weight: 600;
   color: var(--md-on-surface-variant);
 }
@@ -595,13 +601,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
-  min-height: 34px;
-  padding: 0 12px;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 16px;
   border: none;
   border-radius: 8px;
   font: inherit;
-  font-size: 0.95rem;
+  font-size: 1.1rem;
   font-weight: 600;
   cursor: pointer;
   transition:
@@ -697,7 +703,7 @@ a {
 }
 
 .string-label {
-  font-size: 0.85rem;
+  font-size: 0.95rem;
   font-weight: 600;
   color: var(--md-on-surface-variant);
   white-space: nowrap;
@@ -716,10 +722,10 @@ a {
   width: 100%;
   min-width: 0;
   margin: 0;
-  min-height: 34px;
-  padding: 4px 16px 4px 6px;
-  font-size: 1rem;
-  background-position: right 4px center;
+  min-height: 40px;
+  padding: 6px 16px 6px 6px;
+  font-size: 1.05rem;
+  background-position: right 3px center;
   background-size: 9px 6px;
   border-radius: 8px;
 }
@@ -728,8 +734,8 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   border-radius: 8px;
@@ -751,20 +757,20 @@ a {
 
 .string-play-icon {
   display: block;
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
   fill: currentColor;
 }
 
 .unified-enable-banner {
   background: var(--error);
-  color: var(--text);
-  padding: 6px 12px;
+  color: #fff;
+  padding: 10px 12px;
   text-align: center;
   margin-bottom: 8px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 600;
   display: none;
 }
@@ -808,7 +814,7 @@ a {
 #skip-countdown {
   display: none;
   background: var(--accent);
-  color: var(--text);
+  color: var(--md-on-primary);
   border: none;
   border-radius: var(--btn-radius);
   padding: var(--padding) 0.5em;
@@ -923,11 +929,6 @@ a {
 
   .form-group select {
     max-width: 100%;
-  }
-
-  .tuning-select,
-  .octave-select {
-    min-height: 32px;
   }
 
   .flashcard-instruction {
