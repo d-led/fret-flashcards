@@ -50,3 +50,11 @@ export function getMidi(note: string, octave: number): number {
   }
   return 12 * (octave + 1) + pitchClass;
 }
+
+export function midiToFrequency(midi: number): number {
+  return 440 * Math.pow(2, (midi - 69) / 12);
+}
+
+export function noteToFrequency(note: string, octave: number): number {
+  return midiToFrequency(getMidi(note, octave));
+}

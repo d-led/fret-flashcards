@@ -19,6 +19,7 @@ import {
   NOTE_VARIANTS as noteVariants,
   areNotesEquivalent,
   getMidi,
+  midiToFrequency,
 } from "./modules/musicTheory";
 import { mobileEnhancements } from "./modules/mobileEnhancements";
 import type { ActiveQuizCard, Statistics } from "./types/interfaces";
@@ -1350,10 +1351,6 @@ async function bootstrapFretApp(): Promise<void> {
     $("#reset-stats").text(`Reset stats (${count})`);
   }
 
-  function midiToFreq(midi: number) {
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-
   function notesToSet() {
     if (showAccidentals) {
       return allNotes.concat(flatNotes);
@@ -2052,13 +2049,13 @@ async function bootstrapFretApp(): Promise<void> {
 
   function playAnsweredNote(stringIdx, fretIdx) {
     const midi = stringNames[stringIdx].midi + fretIdx;
-    const freq = midiToFreq(midi);
+    const freq = midiToFrequency(midi);
     playTone(freq, 0.7);
   }
 
   function playDesiredNote(stringIdx, fretIdx) {
     const midi = stringNames[stringIdx].midi + fretIdx;
-    const freq = midiToFreq(midi);
+    const freq = midiToFrequency(midi);
 
     // Only set hint playing state if microphone is active
     if (pitchDetecting) {
@@ -2195,7 +2192,7 @@ async function bootstrapFretApp(): Promise<void> {
     if (!currentCard) return;
     const fret = currentCard.frets[0];
     const midi = stringNames[currentCard.string].midi + fret;
-    const freq = midiToFreq(midi);
+    const freq = midiToFrequency(midi);
     playTone(freq, 0.8);
   }
 
@@ -2547,6 +2544,26 @@ async function bootstrapFretApp(): Promise<void> {
   // Function to update the tuning UI
   const $tuning = $("#tuning-config");
 
+  const speakerIconSvg =
+    '<svg class="string-play-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>';
+
+  function stringPlayLabel(i: number) {
+    const { note, octave } = tuning[i];
+    return `Play string ${i + 1} open note ${note}${octave}`;
+  }
+
+  function refreshStringPlayLabel(i: number) {
+    $tuning.find(`.string-play-btn[data-string="${i}"]`).attr("aria-label", stringPlayLabel(i));
+  }
+
+  function playStringOpenNote(i: number) {
+    const t = tuning[i];
+    if (!t) return;
+    const midi = getMidi(t.note, t.octave);
+    if (!Number.isFinite(midi)) return;
+    playTone(midiToFrequency(midi), 0.8);
+  }
+
   function updateTuningUI() {
     let html = '<div class="tuning-container">';
     for (let i = 0; i < numStrings; i++) {
@@ -2558,16 +2575,11 @@ async function bootstrapFretApp(): Promise<void> {
         octaveOptions += `<option value="${oct}" ${tuning[i].octave === oct ? "selected" : ""}>${oct}</option>`;
       }
       html += `<div class="string-config">
-            <div class="string-label">String ${i + 1}:</div>
+            <div class="string-label">String ${i + 1}</div>
             <div class="string-controls">
-              <div class="control-row">
-                <span>Note:</span>
-                <select class="tuning-select" data-string="${i}">${noteOptions}</select>
-              </div>
-              <div class="control-row">
-                <span>Octave:</span>
-                <select class="octave-select" data-string="${i}">${octaveOptions}</select>
-              </div>
+              <select class="tuning-select" data-string="${i}" aria-label="String ${i + 1} note" title="Note">${noteOptions}</select>
+              <select class="octave-select" data-string="${i}" aria-label="String ${i + 1} octave" title="Octave">${octaveOptions}</select>
+              <button type="button" class="string-play-btn" data-string="${i}" aria-label="${stringPlayLabel(i)}" title="Play open string note">${speakerIconSvg}</button>
             </div>
           </div>`;
     }
@@ -3563,6 +3575,7 @@ async function bootstrapFretApp(): Promise<void> {
     $tuning.on("change", ".tuning-select", function () {
       const stringIdx = $(this).data("string");
       tuning[stringIdx].note = this.value;
+      refreshStringPlayLabel(Number(stringIdx));
       saveSettings();
       makeSession();
       showCard();
@@ -3572,9 +3585,15 @@ async function bootstrapFretApp(): Promise<void> {
     $tuning.on("change", ".octave-select", function () {
       const stringIdx = $(this).data("string");
       tuning[stringIdx].octave = parseInt(this.value);
+      refreshStringPlayLabel(Number(stringIdx));
       saveSettings();
       makeSession();
       showCard();
+    });
+
+    // Hear the open string note of a tuned string
+    $tuning.on("click", ".string-play-btn", function () {
+      playStringOpenNote(Number($(this).attr("data-string")));
     });
 
     // Add event handler for reset button
