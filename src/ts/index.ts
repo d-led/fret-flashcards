@@ -22,6 +22,7 @@ import {
   midiToFrequency,
 } from "./modules/musicTheory";
 import { mobileEnhancements } from "./modules/mobileEnhancements";
+import { parseThemePreference, resolveTheme, type ThemePreference } from "./modules/theme";
 import type { ActiveQuizCard, Statistics } from "./types/interfaces";
 import { fretWindow } from "./types/window-globals";
 
@@ -1163,6 +1164,14 @@ async function bootstrapFretApp(): Promise<void> {
     return { note: noteName, octave: octave };
   }
 
+  let themePreference: ThemePreference = "system";
+  const darkSchemeQuery = window.matchMedia("(prefers-color-scheme: dark)");
+
+  function applyTheme() {
+    document.documentElement.dataset.theme = resolveTheme(themePreference, darkSchemeQuery.matches);
+    $("#theme-select").val(themePreference);
+  }
+
   // Update saveSettings to include new config
   function saveSettings() {
     const settings = {
@@ -1182,6 +1191,7 @@ async function bootstrapFretApp(): Promise<void> {
       micSensitivity: micSensitivity,
       micClarityThreshold: micClarityThreshold,
       micNoiseFloor: micNoiseFloor,
+      theme: themePreference,
     };
     localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
   }
@@ -1299,6 +1309,9 @@ async function bootstrapFretApp(): Promise<void> {
       }
       if ("micNoiseFloor" in settings && typeof settings.micNoiseFloor === "number") {
         micNoiseFloor = Math.max(0.0001, Math.min(0.01, settings.micNoiseFloor));
+      }
+      if ("theme" in settings) {
+        themePreference = parseThemePreference(settings.theme);
       }
 
       // Update voice selection visibility after loading all settings
@@ -3502,6 +3515,11 @@ async function bootstrapFretApp(): Promise<void> {
     loadSettings();
     loadStatistics(); // Load stats on init (now includes computeStringErrorCounts)
 
+    applyTheme();
+    darkSchemeQuery.addEventListener("change", () => {
+      if (themePreference === "system") applyTheme();
+    });
+
     // Check microphone support and update UI
     checkMicrophoneSupport();
 
@@ -3529,6 +3547,12 @@ async function bootstrapFretApp(): Promise<void> {
 
     $("#quiz-note-btn").on("click", function () {
       playNoteCard();
+    });
+
+    $("#theme-select").on("change", function () {
+      themePreference = parseThemePreference((this as HTMLSelectElement).value);
+      applyTheme();
+      saveSettings();
     });
 
     $("#fret-count").on("change", function () {

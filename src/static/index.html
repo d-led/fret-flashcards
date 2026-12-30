@@ -19,6 +19,25 @@
       
       Copyright (c) 2025 Dmitry Ledentsov. All rights reserved.
     -->
+    <script>
+      // Resolve the color scheme before first paint to avoid a theme flash.
+      // The theme switch in Game Options writes the same value on change.
+      (function () {
+        var theme = "dark";
+        try {
+          var settings = JSON.parse(localStorage.getItem("guitar_flashcard_settings_v1") || "{}");
+          var pref = settings.theme;
+          if (pref === "light" || pref === "dark") {
+            theme = pref;
+          } else if (!window.matchMedia("(prefers-color-scheme: dark)").matches) {
+            theme = "light";
+          }
+        } catch (e) {
+          /* keep dark fallback */
+        }
+        document.documentElement.dataset.theme = theme;
+      })();
+    </script>
     <script src="./vendor/jquery.min.js"></script>
     <script src="./vendor/vexflow.js"></script>
     <link rel="stylesheet" href="./main.css" />
@@ -129,7 +148,17 @@
       </section>
       <!-- Game Options -->
       <section class="options" aria-labelledby="options-heading">
-        <h2 id="options-heading">Game Options</h2>
+        <div class="options-header">
+          <h2 id="options-heading">Game Options</h2>
+          <div class="theme-switch">
+            <label class="theme-label" for="theme-select">Theme</label>
+            <select id="theme-select">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+          </div>
+        </div>
 
         <fieldset class="config">
           <legend>Fretboard Configuration</legend>
@@ -368,8 +397,11 @@
           Text-to-speech is not available in Chrome on macOS due to known audio issues. Try Safari
           or Firefox for TTS support.
         </div>
-        <div id="mobile-links" class="small-comment-text" style="text-align: center; display: none">
-        </div>
+        <div
+          id="mobile-links"
+          class="small-comment-text"
+          style="text-align: center; display: none"
+        ></div>
       </section>
 
       <!-- Live regions for dynamic announcements -->

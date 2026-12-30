@@ -50,31 +50,31 @@
   --fret-open-text: #1b1f24;
 }
 
-@media (prefers-color-scheme: light) {
-  :root {
-    color-scheme: light;
+/* Light scheme. `data-theme` is resolved by the theme switch (default:
+   system) and set on <html>. */
+:root[data-theme="light"] {
+  color-scheme: light;
 
-    --md-bg: #eef1f6;
-    --md-surface: #fff;
-    --md-card: #f7f9fc;
-    --md-field: #fff;
-    --md-on-surface: #1b1f24;
-    --md-on-surface-variant: #5b6676;
-    --md-outline: #c3ccda;
-    --md-outline-variant: #e0e6ef;
-    --md-primary: #1a73e8;
-    --md-on-primary: #fff;
-    --md-primary-container: #d7e7fd;
-    --md-on-primary-container: #0a3a68;
-    --md-hover: rgb(0 0 0 / 5%);
-    --md-elevation: 0 6px 20px rgb(15 30 60 / 12%);
-    --md-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6676' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --md-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2l-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='%23fff'/%3E%3C/svg%3E");
-    --md-hover-strong: rgb(0 0 0 / 10%);
-    --playfield-bg: #f7f9fc;
-    --fret-dot: #6b7686;
-    --tertiary-bg: #e8edf5;
-  }
+  --md-bg: #eef1f6;
+  --md-surface: #fff;
+  --md-card: #f7f9fc;
+  --md-field: #fff;
+  --md-on-surface: #1b1f24;
+  --md-on-surface-variant: #5b6676;
+  --md-outline: #c3ccda;
+  --md-outline-variant: #e0e6ef;
+  --md-primary: #1a73e8;
+  --md-on-primary: #fff;
+  --md-primary-container: #d7e7fd;
+  --md-on-primary-container: #0a3a68;
+  --md-hover: rgb(0 0 0 / 5%);
+  --md-elevation: 0 6px 20px rgb(15 30 60 / 12%);
+  --md-select-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%235b6676' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --md-check: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M9 16.2l-4.2-4.2-1.4 1.4L9 19 21 7l-1.4-1.4z' fill='%23fff'/%3E%3C/svg%3E");
+  --md-hover-strong: rgb(0 0 0 / 10%);
+  --playfield-bg: #f7f9fc;
+  --fret-dot: #6b7686;
+  --tertiary-bg: #e8edf5;
 }
 
 /* Accessibility styles */
@@ -592,6 +592,32 @@ a {
   font-size: 1.25rem;
   font-weight: 600;
   color: var(--md-on-surface-variant);
+}
+
+.options-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.theme-switch {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.theme-label {
+  font-size: 0.95rem;
+  color: var(--md-on-surface-variant);
+}
+
+.theme-switch select {
+  flex: none;
+  min-height: 40px;
+  padding: 4px 28px 4px 10px;
+  font-size: 0.95rem;
+  background-position: right 8px center;
 }
 
 /* Material buttons (chrome) */
