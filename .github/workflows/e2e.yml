@@ -2,9 +2,9 @@ name: E2E Pipeline
 
 on:
   push:
-    branches: [main]
+    branches: [ main ]
   pull_request:
-    branches: [main]
+    branches: [ main ]
   workflow_dispatch:
     inputs:
       deploy_pages:
@@ -75,7 +75,7 @@ jobs:
           name: test-results
           path: test-results
       - name: Publish JUnit to GitHub Checks
-        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: ${{ !cancelled() }} # run this step even if previous step failed
         with:
           name: Test reports
@@ -128,7 +128,7 @@ jobs:
           name: test-results-pages
           path: test-results
       - name: Publish JUnit to GitHub Checks (post-publish)
-        uses: dorny/test-reporter@cfe4f467e06cc05e761e95598cef167f4cdde525 # v3.3.1
+        uses: dorny/test-reporter@14de1c42f731ff496d1e7aab59552145f4d84f13 # v3.3.3
         if: ${{ !cancelled() }}
         with:
           name: Pages deploy E2E reports
